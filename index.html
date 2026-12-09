@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA — Escape Game stratégique</title>
+<style>
+  :root {
+    --ink: #0f1a14;
+    --muted: #5d6a62;
+    --line: #e2e6df;
+    --bg: #f6f7f3;
+    --card: #ffffff;
+    --green: #76B900;
+    --green-dark: #17532f;
+    --green-soft: #eef6e2;
+    --dark: #0c110e;
+    --red: #c2362b;
+    --red-soft: #fdeceb;
+    --amber: #b86e00;
+    --amber-soft: #fff5e0;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15,26,20,.04), 0 8px 24px rgba(15,26,20,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
+  p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- En-tête ---------- */
+  .site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.01em; }
+  .logo-mark { width: 14px; height: 14px; background: var(--green); border-radius: 3px; }
+  .logo small { font-weight: 500; color: var(--muted); }
+  .timer { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .timer.over { background: var(--amber-soft); color: var(--amber); }
+
+  /* ---------- Boutons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; font-size: 15px; transition: transform .15s, background .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--green-dark); color: #fff; box-shadow: 0 4px 14px rgba(23,83,47,.25); }
+  .btn-primary:hover { background: #10421f; }
+  .btn-lime { background: var(--green); color: var(--dark); box-shadow: 0 4px 18px rgba(118,185,0,.35); }
+  .btn-lime:hover { background: #86cc0a; }
+  .btn-outline { background: #fff; border-color: var(--line); }
+  .btn-outline:hover { border-color: var(--green-dark); }
+  .link-btn { background: none; border: none; padding: 8px 0; color: var(--green-dark); font-weight: 600; font-size: 14px; }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* ---------- Accueil ---------- */
+  .hero { background: var(--dark); color: #fff; padding: 72px 0 64px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(118,185,0,.22), transparent 65%); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green-dark); }
+  .hero .eyebrow { color: var(--green); display: flex; align-items: center; gap: 8px; }
+  .hero h1 { font-size: clamp(34px, 6vw, 58px); margin: 16px 0 14px; max-width: 760px; }
+  .hero h1 span { color: var(--green); }
+  .hero .lead { color: #c9d1cb; font-size: clamp(16px, 2.2vw, 19px); max-width: 600px; }
+  .hero .cta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .hero .cta small { color: #8e9a92; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 36px; margin-top: 48px; padding-top: 26px; border-top: 1px solid #243028; }
+  .hero-stats b { display: block; font-size: 30px; color: var(--green); letter-spacing: -0.02em; }
+  .hero-stats span { color: #9aa69e; font-size: 14px; }
+
+  .section { padding: 56px 0; }
+  .section h2 { font-size: clamp(24px, 3.5vw, 32px); margin: 8px 0 24px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .feature .num { width: 30px; height: 30px; border-radius: 8px; background: var(--green-soft); color: var(--green-dark); font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 14px; }
+  .feature h3 { font-size: 16px; margin-bottom: 4px; }
+  .feature p { color: var(--muted); font-size: 14px; }
+
+  .site-footer { border-top: 1px solid var(--line); padding: 26px 0 34px; color: var(--muted); font-size: 13px; }
+  .site-footer b { color: var(--ink); }
+  .site-footer .credit { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+  .site-footer .credit b { color: var(--green-dark); }
+  /* Easter egg : la zone interdite */
+  /* Easter egg du développeur : le fantôme dans le pied de page */
+  .dev-egg { background: none; border: none; padding: 0; font-weight: 700; color: var(--green-dark); font-size: 13px; }
+  .dev-egg:hover { text-decoration: underline; }
+  .ghost { display: inline-block; animation: peek 4s ease-in-out infinite; }
+  @keyframes peek { 0%, 70%, 100% { transform: none; } 75% { transform: translateY(-4px) rotate(-12deg); } 80% { transform: translateY(0) rotate(12deg); } 85% { transform: rotate(-8deg); } }
+  .modal { position: fixed; inset: 0; z-index: 80; background: rgba(12,17,14,.6); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-card { position: relative; max-width: 380px; width: 100%; text-align: center; background: var(--dark); color: #fff; border-radius: var(--radius); padding: 30px 24px 26px; box-shadow: 0 20px 60px rgba(0,0,0,.4); animation: fadeIn .3s ease; }
+  .modal-card h3 { font-size: 22px; margin: 10px 0 6px; }
+  .modal-card .danger-small { margin-bottom: 20px; }
+  .modal-ghost { font-size: 52px; animation: peek 2s ease-in-out infinite; }
+  .modal-close { position: absolute; top: 10px; right: 12px; background: none; border: none; color: #8e9a92; font-size: 18px; padding: 6px; }
+  .modal-close:hover { color: #fff; }
+
+  .danger-zone {
+    margin-top: 20px; padding: 18px 20px; border-radius: var(--radius);
+    background: var(--dark); color: #c9d1cb;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .danger-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+  .danger-small { margin-top: 4px; font-size: 13px; color: #8e9a92; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(118,185,0,.6); } 50% { box-shadow: 0 0 0 6px rgba(118,185,0,0); } }
+  .egg {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px;
+    border: 1px solid var(--green); color: var(--green); font-weight: 700; font-size: 15px;
+    text-decoration: none; transition: background .15s, color .15s, transform .15s;
+  }
+  .egg:hover { background: var(--green); color: var(--dark); transform: translateY(-1px); }
+
+  /* ---------- Jeu : mise en page ---------- */
+  .game { padding: 32px 0 56px; }
+  .game-layout { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+  .stepper { position: sticky; top: 84px; }
+  .stepper .eyebrow { color: var(--muted); margin-bottom: 14px; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: var(--muted); font-size: 14px; font-weight: 500; position: relative; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 38px; width: 2px; height: 14px; background: var(--line); }
+  .steps .dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; transition: all .3s; }
+  .steps li.current { color: var(--ink); font-weight: 700; }
+  .steps li.current .dot { border-color: var(--green-dark); background: var(--green-dark); color: #fff; }
+  .steps li.done .dot { border-color: var(--green); background: var(--green); color: var(--dark); }
+  .stepper .note { margin-top: 22px; font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+
+  .mobile-progress { display: none; margin-bottom: 14px; }
+  .mobile-progress .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .mobile-progress .row b { color: var(--ink); }
+  .track { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .track div { height: 100%; width: 0; background: var(--green); border-radius: 6px; transition: width .5s; }
+
+  .banner { display: flex; gap: 10px; align-items: center; background: var(--amber-soft); color: var(--amber); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px; overflow: hidden; }
+  .card h2 { font-size: clamp(22px, 3vw, 28px); margin: 8px 0 8px; }
+  .card .lead { color: var(--muted); margin-bottom: 22px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .feedback { min-height: 22px; margin-top: 14px; font-size: 14px; font-weight: 600; }
+  .feedback.err { color: var(--red); }
+  .feedback.ok { color: var(--green-dark); }
+  .hint { margin-top: 14px; background: var(--amber-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #6b4a10; }
+  .hint b { color: #4f360a; }
+
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .wrong { animation: wrong .6s; }
+  @keyframes wrong { 0%,100% { background: inherit; } 30% { background: var(--red-soft); border-color: var(--red); } }
+
+  /* Écran de réussite (dans la carte) */
+  .success { position: absolute; inset: 0; background: rgba(255,255,255,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .success.show { opacity: 1; pointer-events: auto; }
+  .success .check { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: var(--dark); font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center; transform: scale(.6); transition: transform .35s cubic-bezier(.3,1.6,.6,1); }
+  .success.show .check { transform: scale(1); }
+  .success p { font-weight: 700; font-size: 18px; }
+  .success small { color: var(--muted); }
+
+  /* ---------- Composants des épreuves ---------- */
+  .case { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .case .situation { font-size: 15px; margin-bottom: 12px; }
+  .case .situation b { color: var(--green-dark); }
+  .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .opt { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; text-align: left; font-size: 14px; font-weight: 500; transition: border-color .15s, background .15s; }
+  .opt:hover:not(:disabled) { border-color: var(--green-dark); }
+  .opt.right { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); font-weight: 700; }
+  .opt:disabled:not(.right) { opacity: .45; cursor: default; }
+
+  /* Matrice BCG */
+  .pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; min-height: 8px; }
+  .item { text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; transition: all .15s; }
+  .item b { display: block; font-size: 14px; }
+  .item span { color: var(--muted); font-size: 13px; }
+  .item:hover { border-color: var(--green-dark); }
+  .item.selected { border-color: var(--green-dark); background: var(--green-dark); color: #fff; box-shadow: 0 4px 14px rgba(23,83,47,.25); }
+  .item.selected span { color: #cfe3d6; }
+  .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quad { min-height: 104px; text-align: left; padding: 12px; border-radius: 12px; border: 1px dashed #c9cfc5; background: #fafbf8; transition: all .15s; }
+  .quad.armed { border-color: var(--green-dark); background: var(--green-soft); }
+  .quad h3 { font-size: 15px; }
+  .quad .axis { font-size: 12px; color: var(--muted); }
+  .placed { margin-top: 8px; display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--green); color: var(--dark); font-size: 13px; font-weight: 700; }
+
+  /* Flash info */
+  .news { border-radius: 12px; background: var(--dark); color: #fff; padding: 20px; margin-bottom: 16px; }
+  .news .tag { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--green); text-transform: uppercase; display: flex; justify-content: space-between; }
+  .news p { font-size: clamp(17px, 2.4vw, 20px); font-weight: 600; margin-top: 8px; line-height: 1.35; }
+  .forces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .forces .opt { text-align: center; }
+
+  /* Association */
+  .pairing { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .pairing h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .pairing .col { display: flex; flex-direction: column; gap: 8px; }
+  .pick { position: relative; text-align: left; padding: 12px 14px 12px 14px; min-height: 52px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; transition: all .15s; }
+  .pick:hover:not(:disabled) { border-color: var(--green-dark); }
+  .pick.selected { border-color: var(--green-dark); box-shadow: 0 0 0 2px var(--green-dark) inset; }
+  .pick.matched { background: var(--green-soft); border-color: var(--green); cursor: default; padding-right: 40px; }
+  .pick .badge { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: var(--dark); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+  /* Vrai / faux */
+  .statement { border: 1px solid var(--line); border-radius: 12px; padding: 22px; font-size: clamp(17px, 2.3vw, 20px); font-weight: 600; margin-bottom: 14px; }
+  .statement .count { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .tf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tf .opt { text-align: center; font-size: 16px; font-weight: 700; min-height: 52px; }
+  .explain { margin-top: 14px; background: var(--green-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: var(--green-dark); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Victoire ---------- */
+  .win { padding: 48px 0 64px; }
+  .win-card { max-width: 640px; margin: 0 auto; text-align: center; }
+  .win-card .check { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; background: var(--green); color: var(--dark); font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px var(--green-soft); }
+  .win-card h1 { font-size: clamp(28px, 5vw, 40px); margin: 8px 0 10px; }
+  .code-box { margin: 26px 0 8px; border-radius: 14px; background: var(--dark); color: var(--green); padding: 22px 12px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: clamp(28px, 7vw, 44px); font-weight: 800; letter-spacing: .08em; word-break: break-all; }
+  .code-label { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+  .win-stats { display: flex; justify-content: center; gap: 40px; margin: 24px 0; }
+  .win-stats b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .win-stats span { font-size: 13px; color: var(--muted); }
+  .win-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .takeaways { text-align: left; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .takeaways h3 { font-size: 16px; margin-bottom: 10px; }
+  .takeaways li { margin: 6px 0; color: var(--muted); font-size: 14px; }
+  .confetti { position: fixed; top: -14px; width: 8px; height: 12px; border-radius: 2px; z-index: 50; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(600deg); } }
+
+  /* ---------- Mini-jeux ---------- */
+  button { touch-action: manipulation; }
+  .mini-status { font-weight: 600; margin-bottom: 12px; }
+  /* Câbles */
+  .wires { position: relative; overflow: hidden; display: grid; grid-template-columns: 60px 1fr 60px; height: 250px; background: var(--dark); border-radius: 12px; padding: 18px 14px; }
+  .ports { display: grid; grid-template-rows: repeat(4, 1fr); align-items: center; position: relative; z-index: 1; }
+  .port { height: 36px; border-radius: 7px; border: 3px solid #2a332d; color: rgba(0,0,0,.6); font-size: 16px; font-weight: 800; line-height: 1; transition: transform .15s; }
+  .port:hover:not(:disabled) { transform: scale(1.06); }
+  .port.selected { outline: 3px solid #fff; outline-offset: 2px; }
+  .port.plugged { border-color: #fff; cursor: default; }
+  .wire-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Badge */
+  .reader { position: relative; height: 92px; border-radius: 14px; background: var(--dark); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .reader-slot { position: absolute; left: 8px; right: 8px; top: 50%; height: 4px; margin-top: -2px; background: #243028; border-radius: 4px; }
+  .reader-led { position: absolute; right: 14px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #3a453e; transition: background .2s; }
+  .reader-led.on { background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .reader-led.bad { background: var(--red); box-shadow: 0 0 12px var(--red); }
+  .reader-label { position: absolute; right: 16px; bottom: 10px; color: #6d7a72; font-size: 13px; font-weight: 600; }
+  .badge-card { position: absolute; left: 8px; top: 8px; width: 112px; height: 76px; border-radius: 10px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; touch-action: none; font-size: 22px; line-height: 1.1; box-shadow: 0 4px 14px rgba(0,0,0,.35); border-left: 6px solid var(--green); }
+  .badge-card b { font-size: 12px; color: var(--green-dark); letter-spacing: .08em; }
+  .badge-card small { font-size: 10px; color: var(--muted); }
+  .badge-card.dragging { cursor: grabbing; }
+  /* Serveurs (mémoire) */
+  .servers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .server { height: 88px; border-radius: 12px; background: var(--dark); color: #8b978f; border: 2px solid #243028; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; transition: all .12s; }
+  .server .leds i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2f3a33; margin: 0 3px; }
+  .server.lit { border-color: var(--green); color: #fff; box-shadow: 0 0 20px rgba(118,185,0,.55); }
+  .server.lit .leds i { background: var(--green); }
+  /* Refroidissement */
+  .thermo { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .thermo-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+  .thermo-top b { font-size: 28px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .thermo .track { height: 14px; position: relative; }
+  .thermo .track div { transition: width .15s, background .3s; }
+  .thermo .goal { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); left: 22.2%; }
+  .thermo-scale { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .fan-btn { width: 100%; min-height: 60px; font-size: 18px; }
+  .puff { animation: puff .18s; }
+  @keyframes puff { 50% { transform: scale(.96); } }
+
+  .fade-in { animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 820px) {
+    .game-layout { grid-template-columns: 1fr; }
+    .stepper { display: none; }
+    .mobile-progress { display: block; }
+    .game { padding-top: 18px; }
+  }
+  @media (max-width: 560px) {
+    .container { padding: 0 16px; }
+    .card { padding: 20px 16px; }
+    .options { grid-template-columns: 1fr; }
+    .forces { grid-template-columns: 1fr 1fr; }
+    .pairing { grid-template-columns: 1fr; }
+    .hero { padding: 52px 0 46px; }
+    .hero-stats { gap: 24px; }
+    .logo small { display: none; }
+    .quad { min-height: 96px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo"><span class="logo-mark"></span>NVIDIA <small>· Escape Game stratégique</small></div>
+    <div class="timer" id="timer" hidden>⏱ <span id="timerText">05:00</span></div>
+  </div>
+</header>
+
+<!-- ================= ACCUEIL ================= -->
+<main id="home">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow"><span class="logo-mark"></span>Stratégies des entreprises · IAE Nancy</p>
+      <h1>Déverrouille le data center de <span>NVIDIA</span>.</h1>
+      <p class="lead">Cinq accès sont verrouillés. Pour les ouvrir, il ne suffit pas de réciter le cours : il faut raisonner comme un stratège.</p>
+      <div class="cta">
+        <button class="btn btn-lime" id="startBtn">Commencer la mission →</button>
+        <small>Environ 6 minutes · sur téléphone ou ordinateur</small>
+      </div>
+      <div class="hero-stats">
+        <div><b>5</b><span>accès à déverrouiller</span></div>
+        <div><b>4</b><span>mini-jeux de maintenance</span></div>
+        <div><b>6 min</b><span>au chrono</span></div>
+        <div><b>1</b><span>code secret à la clé</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Le parcours</p>
+      <h2>Cinq épreuves, cinq façons de réfléchir</h2>
+      <div class="features">
+        <div class="feature"><div class="num">1</div><h3>Cas pratiques</h3><p>Une situation, un concept stratégique à reconnaître.</p></div>
+        <div class="feature"><div class="num">2</div><h3>Matrice BCG</h3><p>Place chaque activité à partir de ses chiffres.</p></div>
+        <div class="feature"><div class="num">3</div><h3>Flash info</h3><p>Quelle force de Porter est en jeu ?</p></div>
+        <div class="feature"><div class="num">4</div><h3>Le conseil</h3><p>Associe chaque risque à la bonne recommandation.</p></div>
+        <div class="feature"><div class="num">5</div><h3>Vrai ou faux</h3><p>Démêle les idées reçues sur NVIDIA.</p></div>
+      </div>
+      <p style="margin-top:22px;color:var(--muted);font-size:14px">Entre deux épreuves, une petite mission de maintenance pour souffler : câbles, badge, serveurs, refroidissement. Une erreur ? Tu réessaies tout de suite. Bloqué ? Un indice tiré du dossier t'attend sur chaque épreuve.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ================= JEU ================= -->
+<main id="game" class="game" hidden>
+  <div class="container game-layout">
+    <aside class="stepper">
+      <p class="eyebrow">Ta progression</p>
+      <ol class="steps" id="steps"></ol>
+      <p class="note">Toutes les réponses sont dans notre dossier NVIDIA.</p>
+    </aside>
+
+    <div>
+      <div class="mobile-progress">
+        <div class="row"><b id="mpLabel">Épreuve 1 sur 5</b><span id="mpName"></span></div>
+        <div class="track"><div id="mpFill"></div></div>
+      </div>
+      <div class="banner" id="overBanner" hidden>⏱ Le chrono est écoulé, mais pas de panique : termine la mission à ton rythme.</div>
+
+      <article class="card" id="card">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h2 id="title"></h2>
+        <p class="lead" id="lead"></p>
+        <div id="stage"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="hint" id="hint" hidden></div>
+        <div class="card-foot">
+          <button class="link-btn" id="hintBtn">💡 Besoin d'un indice ?</button>
+          <button class="link-btn" id="skipBtn" hidden>Passer ce mini-jeu →</button>
+          <span class="eyebrow" style="color:var(--muted)" id="footStep"></span>
+        </div>
+        <div class="success" id="success"><div class="check">✓</div><p id="successText">Accès déverrouillé</p><small>On passe à la suite…</small></div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<!-- ================= VICTOIRE ================= -->
+<main id="win" class="win" hidden>
+  <div class="container">
+    <div class="card win-card">
+      <div class="check">✓</div>
+      <p class="eyebrow">Mission accomplie</p>
+      <h1>Data center déverrouillé</h1>
+      <p style="color:var(--muted)">Tu as ouvert les cinq accès. Voici ton code secret :</p>
+      <div class="code-box" id="code"></div>
+      <p class="code-label">Code secret</p>
+      <div class="win-stats">
+        <div><b id="finalTime">--:--</b><span>Ton temps</span></div>
+        <div><b id="finalHints">0</b><span>Indices utilisés</span></div>
+      </div>
+      <div class="win-actions">
+        <button class="btn btn-primary" id="copyBtn">Copier le code</button>
+        <button class="btn btn-outline" id="replayBtn">Rejouer</button>
+      </div>
+      <p class="feedback ok" id="copyFb"></p>
+      <div class="takeaways">
+        <h3>Ce qu'il faut retenir</h3>
+        <ul>
+          <li>Un quasi-monopole bâti sur CUDA, le modèle fabless et l'intégration système.</li>
+          <li>Des fragilités : dépendance à TSMC et à Taïwan, quelques gros clients, pression antitrust.</li>
+          <li>Son avenir dépend de deux variables : la résistance de CUDA sur l'inférence et le maintien des investissements IA.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    Projet réalisé par <b>CHERIFI Wail, MAZARI Ines, CAMEDDA Jonas et EL HADDAD Eliyas</b> — Stratégies des entreprises, IAE Nancy.<br>
+    Contenu tiré de notre dossier « NVIDIA Corporation » (exercice fiscal 2026).
+    <div class="credit"><span>Développement · <button class="dev-egg" id="devEgg" aria-label="by Wail">by Wail <span class="ghost">👻</span></button></span></div>
+    <div class="danger-zone">
+      <div>
+        <p class="danger-label"><span class="pulse"></span>Accès restreint · Niveau 6</p>
+        <p class="danger-small">Ce serveur ne fait pas partie de la mission. Tu as été prévenu.</p>
+      </div>
+      <a class="egg" id="egg" href="https://www.instagram.com/p/DYQG_8QiAeo/" target="_blank" rel="noopener noreferrer">⚠ Ne clique pas ici</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Easter egg du développeur -->
+<div class="modal" id="devModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+    <button class="modal-close" id="devClose" aria-label="Fermer">✕</button>
+    <div class="modal-ghost">👻</div>
+    <p class="danger-label" style="justify-content:center"><span class="pulse"></span>Easter egg trouvé</p>
+    <h3 id="devTitle">Tu as débusqué le développeur.</h3>
+    <p class="danger-small">Il se cachait dans le pied de page depuis le début. Pour la peine, ajoute-le sur Snapchat.</p>
+    <a class="egg" href="https://www.snapchat.com/@wail54650" target="_blank" rel="noopener noreferrer">Ajouter Wail sur Snapchat →</a>
+  </div>
+</div>
+
+<script>
+  // ============ Contenu des épreuves (tiré du dossier) ============
+
+  var CASES = [
+    { text: "Un labo a écrit tout son code avec <b>CUDA</b>. Passer chez un concurrent lui coûterait des mois de travail. NVIDIA peut donc vendre un H100 entre 25 000 et 40 000 $.",
+      q: "Quel levier joue ici ?",
+      opts: ["Les économies d'échelle", "Les coûts de changement", "La domination par les coûts", "La diversification"], good: 1 },
+    { text: "NVIDIA conçoit ses GPU, ses serveurs et son logiciel, mais <b>ne possède aucune usine</b> : la gravure est confiée à TSMC.",
+      q: "Comment s'appelle ce modèle ?",
+      opts: ["Le modèle fabless", "L'intégration verticale totale", "La franchise", "La joint-venture"], good: 0 },
+    { text: "En <b>2006</b>, NVIDIA lance CUDA et crée un espace de marché où elle n'a aucun rival.",
+      q: "Quel concept stratégique ?",
+      opts: ["Un océan rouge", "Une croissance externe", "Un océan bleu", "Une stratégie de niche"], good: 2 }
+  ];
+
+  var BCG_ITEMS = [
+    { name: "Automobile & Robotique", clue: "2,3 Md$ · +39 % · relais futur", q: "dilemme" },
+    { name: "Data Center & IA", clue: "193,7 Md$ · ~90 % du CA", q: "vedette" },
+    { name: "Smartphones Tegra", clue: "Activité abandonnée dès 2015", q: "poids" },
+    { name: "Gaming & Pro", clue: "Socle historique qui a financé CUDA", q: "vache" }
+  ];
+  var BCG_QUADS = [
+    { id: "vedette", name: "⭐ Vedette", axis: "Forte croissance · position forte" },
+    { id: "dilemme", name: "❓ Dilemme", axis: "Forte croissance · position faible" },
+    { id: "vache", name: "💰 Vache à lait", axis: "Marché mûr · génère du cash" },
+    { id: "poids", name: "🚫 Poids mort", axis: "Faible croissance · à abandonner" }
+  ];
+
+  var FORCES = ["Fournisseurs", "Clients", "Substituts", "Rivalité directe", "Nouveaux entrants", "Pouvoirs publics (+1)"];
+  var NEWS = [
+    { t: "Les capacités de gravure et de packaging CoWoS de TSMC sont saturées.", f: 0 },
+    { t: "Google entraîne désormais ses modèles sur ses propres puces TPU.", f: 2 },
+    { t: "Washington durcit les restrictions d'export de GPU vers la Chine.", f: 5 },
+    { t: "Une poignée d'hyperscalers concentre les commandes et négocie les prix.", f: 1 },
+    { t: "AMD pousse ses GPU Instinct et son logiciel ROCm face au H100.", f: 3 },
+    { t: "Une start-up veut lancer son GPU, mais doit tout reconstruire face à l'écosystème CUDA.", f: 4 }
+  ];
+
+  var RISKS = [
+    { id: "a", t: "Toute la production dépend de TSMC à Taïwan" },
+    { id: "b", t: "Le chiffre d'affaires repose sur quelques gros clients" },
+    { id: "c", t: "Des puces chères et très gourmandes en énergie" },
+    { id: "d", t: "Des enquêtes antitrust (DOJ, UE)" }
+  ];
+  var RECOS = [ // ordre volontairement mélangé
+    { id: "c", t: "Optimiser la performance par watt" },
+    { id: "d", t: "Ouvrir davantage l'écosystème CUDA" },
+    { id: "a", t: "Diversifier la gravure et le packaging en Arizona" },
+    { id: "b", t: "Cibler les États avec l'IA souveraine" }
+  ];
+
+  var STATEMENTS = [
+    { t: "NVIDIA possède ses propres usines pour graver ses puces.", v: false,
+      why: "Faux : modèle fabless, zéro usine. La gravure est confiée à TSMC." },
+    { t: "Les prix élevés du H100 n'ont que des avantages pour NVIDIA.", v: false,
+      why: "Faux : ils poussent les géants du cloud à créer leurs propres puces." },
+    { t: "Le marché de NVIDIA glisse d'un océan bleu vers un océan rouge.", v: true,
+      why: "Vrai : puces maison des clouds, AMD ROCm, pression sur le prix par token." },
+    { t: "Avec ~90 % du CA dans le Data Center, NVIDIA dépend fortement des investissements des hyperscalers.", v: true,
+      why: "Vrai : c'est l'une des deux variables de notre conclusion." },
+    { t: "CUDA est né du rachat d'une autre entreprise.", v: false,
+      why: "Faux : CUDA a été lancé en 2006 en croissance interne." }
+  ];
+
+  var SECRET = "c2VuZXJsZWdvYXQ="; // code final, encodé en base64
+  var TOTAL = 360;                 // 6 minutes
+
+  // ============ Outils ============
+  function $(id) { return document.getElementById(id); }
+  function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function fmt(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  var state = { step: 0, start: 0, hints: 0, timer: null, over: false };
+
+  function feedback(msg, ok) { var f = $("feedback"); f.textContent = msg || ""; f.className = "feedback" + (msg ? (ok ? " ok" : " err") : ""); }
+  function fail(msg, target) {
+    feedback(msg, false);
+    replay($("card"), "shake");
+    if (target) replay(target, "wrong");
+  }
+
+  // ============ Épreuves ============
+  var STEPS = [
+    {
+      short: "Cas pratiques",
+      title: "Reconnais la stratégie",
+      lead: "Trois situations tirées du dossier. À chaque fois, quel concept est à l'œuvre ?",
+      hint: "<b>Coûts de changement</b> : quitter CUDA coûte cher au client. <b>Fabless</b> : « zéro usine ». <b>Océan bleu</b> : créer un marché sans concurrent (CUDA a été lancé en croissance <i>interne</i>).",
+      render: function (stage, pass) {
+        var done = 0;
+        CASES.forEach(function (c, ci) {
+          var box = h("div", "case");
+          box.appendChild(h("p", "situation", c.text + "<br><b>" + c.q + "</b>"));
+          var opts = h("div", "options");
+          c.opts.forEach(function (o, oi) {
+            var b = h("button", "opt", o);
+            b.onclick = function () {
+              if (oi === c.good) {
+                b.classList.add("right");
+                opts.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
+                feedback("✓ Bien vu.", true);
+                if (++done === CASES.length) pass();
+              } else fail("Pas tout à fait. Relis la situation et réessaie.", b);
+            };
+            opts.appendChild(b);
+          });
+          box.appendChild(opts);
+          stage.appendChild(box);
+        });
+      }
+    },
+    {
+      short: "Matrice BCG",
+      title: "Remplis la matrice BCG",
+      lead: "Touche une activité, puis la case qui lui correspond. Fie-toi aux chiffres.",
+      hint: "Le <b>Data Center</b> (gros et en croissance) est la Vedette. L'<b>Automobile</b> (petit mais +39 %) est un Dilemme. Le <b>Gaming</b> finance le reste : Vache à lait. <b>Tegra</b> a été abandonné : Poids mort.",
+      render: function (stage, pass) {
+        var selected = null, placed = 0;
+        var pool = h("div", "pool"), matrix = h("div", "matrix");
+        BCG_ITEMS.forEach(function (it) {
+          var b = h("button", "item", "<b>" + it.name + "</b><span>" + it.clue + "</span>");
+          b.onclick = function () {
+            if (selected) selected.el.classList.remove("selected");
+            selected = (selected && selected.el === b) ? null : { el: b, it: it };
+            if (selected) b.classList.add("selected");
+            matrix.querySelectorAll(".quad").forEach(function (q) { q.classList.toggle("armed", !!selected); });
+            feedback("");
+          };
+          pool.appendChild(b);
+        });
+        BCG_QUADS.forEach(function (q) {
+          var b = h("button", "quad", "<h3>" + q.name + "</h3><span class='axis'>" + q.axis + "</span><div></div>");
+          b.onclick = function () {
+            if (!selected) { fail("Choisis d'abord une activité."); return; }
+            if (selected.it.q === q.id) {
+              b.lastChild.appendChild(h("span", "placed", selected.it.name));
+              selected.el.remove(); selected = null;
+              matrix.querySelectorAll(".quad").forEach(function (x) { x.classList.remove("armed"); });
+              feedback("✓ Bien placé (" + (++placed) + "/4).", true);
+              if (placed === BCG_ITEMS.length) pass();
+            } else fail("Ce n'est pas la bonne case pour cette activité.", b);
+          };
+          matrix.appendChild(b);
+        });
+        stage.appendChild(pool); stage.appendChild(matrix);
+      }
+    },
+    {
+      short: "Flash info",
+      title: "Quelle force de Porter ?",
+      lead: "Six scénarios tombent. Pour chacun, identifie la force (5+1) qui pèse sur NVIDIA.",
+      hint: "<b>Fournisseurs</b> = TSMC, HBM. <b>Clients</b> = hyperscalers. <b>Substituts</b> = puces maison (TPU, Trainium). <b>Rivalité</b> = AMD, Huawei. <b>Nouveaux entrants</b> = barrière CUDA. <b>+1</b> = États (Chine, antitrust).",
+      render: function (stage, pass) {
+        var i = 0;
+        function show() {
+          stage.innerHTML = "";
+          var n = NEWS[i];
+          stage.appendChild(h("div", "news fade-in", "<div class='tag'><span>Flash info</span><span>" + (i + 1) + " / " + NEWS.length + "</span></div><p>" + n.t + "</p>"));
+          var grid = h("div", "forces");
+          FORCES.forEach(function (f, fi) {
+            var b = h("button", "opt", f);
+            b.onclick = function () {
+              if (fi === n.f) {
+                b.classList.add("right");
+                grid.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
+                feedback("✓ Exact.", true);
+                setTimeout(function () { if (++i < NEWS.length) { feedback(""); show(); } else pass(); }, 550);
+              } else fail("Non, ce n'est pas cette force-là.", b);
+            };
+            grid.appendChild(b);
+          });
+          stage.appendChild(grid);
+        }
+        show();
+      }
+    },
+    {
+      short: "Le conseil",
+      title: "Conseille Jensen Huang",
+      lead: "Touche un risque, puis la recommandation qui y répond.",
+      hint: "Chaque recommandation répond à un risque : <b>géographique</b> (Taïwan → Arizona), <b>commercial</b> (peu de clients → États), <b>énergétique</b> (→ performance par watt), <b>juridique</b> (antitrust → ouvrir CUDA).",
+      render: function (stage, pass) {
+        var selected = null, matched = 0;
+        var wrap = h("div", "pairing");
+        var left = h("div", "col", "<h3>Risques</h3>"), right = h("div", "col", "<h3>Recommandations</h3>");
+        RISKS.forEach(function (r) {
+          var b = h("button", "pick", r.t);
+          b.onclick = function () {
+            if (selected) selected.el.classList.remove("selected");
+            selected = (selected && selected.el === b) ? null : { el: b, id: r.id };
+            if (selected) b.classList.add("selected");
+            feedback("");
+          };
+          left.appendChild(b);
+        });
+        RECOS.forEach(function (r) {
+          var b = h("button", "pick", r.t);
+          b.onclick = function () {
+            if (!selected) { fail("Choisis d'abord un risque à gauche."); return; }
+            if (selected.id === r.id) {
+              matched++;
+              [selected.el, b].forEach(function (x) {
+                x.classList.remove("selected"); x.classList.add("matched"); x.disabled = true;
+                x.appendChild(h("span", "badge", matched));
+              });
+              selected = null;
+              feedback("✓ Bonne recommandation (" + matched + "/4).", true);
+              if (matched === RISKS.length) pass();
+            } else fail("Cette recommandation ne répond pas à ce risque.", b);
+          };
+          right.appendChild(b);
+        });
+        wrap.appendChild(left); wrap.appendChild(right);
+        stage.appendChild(wrap);
+      }
+    },
+    {
+      short: "Vrai ou faux",
+      title: "Vrai ou faux ?",
+      lead: "Dernier accès. Cinq affirmations sur NVIDIA : démêle le vrai du faux.",
+      hint: "Pense au <b>modèle fabless</b>, à l'effet pervers des <b>prix élevés</b>, au passage <b>océan bleu → océan rouge</b> et à notre <b>conclusion</b>. CUDA vient de la croissance interne.",
+      render: function (stage, pass) {
+        var i = 0;
+        function show() {
+          stage.innerHTML = "";
+          var s = STATEMENTS[i];
+          stage.appendChild(h("div", "statement fade-in", "<span class='count'>Affirmation " + (i + 1) + " / " + STATEMENTS.length + "</span>" + s.t));
+          var tf = h("div", "tf");
+          [true, false].forEach(function (val) {
+            var b = h("button", "opt", val ? "Vrai" : "Faux");
+            b.onclick = function () {
+              if (val === s.v) {
+                b.classList.add("right");
+                tf.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
+                feedback("");
+                var last = i === STATEMENTS.length - 1;
+                var ex = h("div", "explain fade-in", "<span>✓ " + s.why + "</span>");
+                var next = h("button", "btn btn-primary", last ? "Ouvrir le dernier accès" : "Suivant →");
+                next.onclick = function () { if (last) pass(); else { i++; show(); } };
+                ex.appendChild(next);
+                stage.appendChild(ex);
+              } else fail("Raté ! Réfléchis encore une seconde.", b);
+            };
+            tf.appendChild(b);
+          });
+          stage.appendChild(tf);
+        }
+        show();
+      }
+    }
+  ];
+
+  // ============ Mini-jeux (pour le fun, entre les épreuves) ============
+  var MINIS = [
+    {
+      short: "Câbles",
+      title: "Rebranche les câbles réseau",
+      lead: "Un rack a perdu sa connexion InfiniBand. Touche une prise à gauche, puis celle de la même couleur à droite.",
+      render: function (stage, pass) {
+        // 4 couleurs bien distinctes + un symbole pour ne jamais les confondre
+        var CABLES = [
+          { color: "#ef4444", sym: "●", name: "rouge" },
+          { color: "#3b82f6", sym: "▲", name: "bleu" },
+          { color: "#facc15", sym: "■", name: "jaune" },
+          { color: "#ec4899", sym: "◆", name: "rose" }
+        ];
+        var RIGHT = [2, 0, 3, 1]; // ordre des câbles à droite
+        var NS = "http://www.w3.org/2000/svg";
+        var box = h("div", "wires"), L = h("div", "ports"), R = h("div", "ports");
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "wire-lines");
+        var leftBtns = [], rightBtns = [], links = [], sel = null;
+
+        function makePort(c, label) {
+          var b = h("button", "port", c.sym);
+          b.style.background = c.color;
+          b.setAttribute("aria-label", label + " " + c.name);
+          return b;
+        }
+        // Les fils sont tracés en pixels, à partir de la vraie position des prises
+        function draw() {
+          var r = box.getBoundingClientRect();
+          svg.setAttribute("viewBox", "0 0 " + r.width + " " + r.height);
+          svg.innerHTML = "";
+          links.forEach(function (k) {
+            var a = leftBtns[k.from].getBoundingClientRect(), b = rightBtns[k.to].getBoundingClientRect();
+            var line = document.createElementNS(NS, "line");
+            line.setAttribute("x1", a.right - r.left); line.setAttribute("y1", a.top + a.height / 2 - r.top);
+            line.setAttribute("x2", b.left - r.left);  line.setAttribute("y2", b.top + b.height / 2 - r.top);
+            line.setAttribute("stroke", CABLES[k.from].color);
+            line.setAttribute("stroke-width", 6);
+            line.setAttribute("stroke-linecap", "round");
+            svg.appendChild(line);
+          });
+        }
+        function shakePort(b) { replay(b, "shake"); }
+
+        CABLES.forEach(function (c, i) {
+          var b = makePort(c, "Prise");
+          b.onclick = function () {
+            if (sel !== null) leftBtns[sel].classList.remove("selected");
+            sel = i; b.classList.add("selected"); feedback("");
+          };
+          leftBtns.push(b); L.appendChild(b);
+        });
+        RIGHT.forEach(function (ci) {
+          var b = makePort(CABLES[ci], "Sortie");
+          b.onclick = function () {
+            if (sel === null) { fail("Touche d'abord une prise à gauche."); shakePort(b); return; }
+            if (sel !== ci) { fail("Mauvais câble ! Relie les prises de même couleur et même symbole."); shakePort(b); return; }
+            var lb = leftBtns[sel];
+            links.push({ from: sel, to: rightBtns.indexOf(b) });
+            lb.disabled = b.disabled = true;
+            lb.classList.remove("selected"); lb.classList.add("plugged"); b.classList.add("plugged");
+            sel = null;
+            draw();
+            if (links.length === CABLES.length) { feedback("✓ Connexion rétablie.", true); setTimeout(pass, 400); }
+          };
+          rightBtns.push(b); R.appendChild(b);
+        });
+        box.appendChild(L); box.appendChild(h("div")); box.appendChild(R); box.appendChild(svg);
+        stage.appendChild(box);
+        window.addEventListener("resize", draw);
+        return function () { window.removeEventListener("resize", draw); };
+      }
+    },
+    {
+      short: "Badge",
+      title: "Passe ton badge",
+      lead: "Glisse le badge jusqu'au bout du lecteur, d'un geste régulier : ni trop vite, ni trop lentement.",
+      render: function (stage, pass) {
+        var reader = h("div", "reader", "<div class='reader-slot'></div><div class='reader-led'></div><span class='reader-label'>Glisse →</span>");
+        var badge = h("div", "badge-card", "🪪<b>NVIDIA</b><small>Accès data center</small>");
+        reader.appendChild(badge); stage.appendChild(reader);
+        var led = reader.querySelector(".reader-led");
+        var x = 0, startX = 0, t0 = 0, drag = false, ok = false;
+        function maxX() { return reader.clientWidth - badge.offsetWidth - 16; }
+        function setX(v) { x = v; badge.style.transform = "translateX(" + v + "px)"; }
+        badge.addEventListener("pointerdown", function (e) {
+          if (ok) return;
+          drag = true; startX = e.clientX; t0 = performance.now();
+          badge.setPointerCapture(e.pointerId); badge.classList.add("dragging"); feedback("");
+        });
+        badge.addEventListener("pointermove", function (e) {
+          if (drag) setX(Math.max(0, Math.min(maxX(), e.clientX - startX)));
+        });
+        function end() {
+          if (!drag) return;
+          drag = false; badge.classList.remove("dragging");
+          var dt = (performance.now() - t0) / 1000;
+          if (x >= maxX() - 6 && dt >= 0.45 && dt <= 2.5) {
+            ok = true; led.classList.add("on");
+            feedback("✓ Badge accepté.", true); setTimeout(pass, 500); return;
+          }
+          if (x < maxX() - 6) fail("Glisse le badge jusqu'au bout du lecteur.");
+          else if (dt < 0.45) fail("Trop vite ! Le lecteur n'a rien lu.");
+          else fail("Trop lent… Recommence d'un geste plus fluide.");
+          led.classList.add("bad"); setTimeout(function () { led.classList.remove("bad"); }, 600);
+          badge.style.transition = "transform .25s"; setX(0);
+          setTimeout(function () { badge.style.transition = ""; }, 260);
+        }
+        badge.addEventListener("pointerup", end);
+        badge.addEventListener("pointercancel", end);
+      }
+    },
+    {
+      short: "Serveurs",
+      title: "Redémarre les serveurs",
+      lead: "Mémorise l'ordre dans lequel les serveurs s'allument, puis reproduis-le.",
+      render: function (stage, pass) {
+        var seq = [], btns = [], input = 0, busy = true, alive = true;
+        while (seq.length < 4) { // jamais deux fois le même serveur de suite
+          var r = Math.floor(Math.random() * 4);
+          if (r !== seq[seq.length - 1]) seq.push(r);
+        }
+        var status = h("p", "mini-status", "Regarde bien…"), grid = h("div", "servers");
+        function flash(b, ms) { b.classList.add("lit"); setTimeout(function () { b.classList.remove("lit"); }, ms); }
+        [0, 1, 2, 3].forEach(function (i) {
+          var b = h("button", "server", "<span class='leds'><i></i><i></i><i></i></span><b>GPU " + (i + 1) + "</b>");
+          b.onclick = function () {
+            if (busy) return;
+            flash(b, 220);
+            if (i === seq[input]) {
+              if (++input === seq.length) { busy = true; status.textContent = "Tous les serveurs sont en ligne."; feedback("✓ Redémarrage réussi.", true); setTimeout(pass, 500); }
+            } else {
+              fail("Mauvais ordre. Regarde à nouveau…");
+              busy = true; setTimeout(play, 800);
+            }
+          };
+          btns.push(b); grid.appendChild(b);
+        });
+        stage.appendChild(status); stage.appendChild(grid);
+        function play() {
+          if (!alive) return;
+          busy = true; input = 0; status.textContent = "Regarde bien…";
+          seq.forEach(function (s, n) { setTimeout(function () { if (alive) flash(btns[s], 450); }, 600 + n * 700); });
+          setTimeout(function () { if (!alive) return; busy = false; feedback(""); status.textContent = "À toi ! Touche les serveurs dans le même ordre."; }, 600 + seq.length * 700);
+        }
+        play();
+        return function () { alive = false; };
+      }
+    },
+    {
+      short: "Refroidissement",
+      title: "Refroidis le GPU",
+      lead: "Un GPU Blackwell surchauffe ! Tape vite sur « Ventiler » pour le faire descendre sous 40 °C.",
+      render: function (stage, pass) {
+        var temp = 95, done = false;
+        var gauge = h("div", "thermo", "<div class='thermo-top'><span>Température du GPU</span><b>95 °C</b></div>" +
+          "<div class='track'><div></div><span class='goal'></span></div><div class='thermo-scale'>Le trait noir = objectif 40 °C</div>");
+        var btn = h("button", "btn btn-primary fan-btn", "❄️ Ventiler");
+        stage.appendChild(gauge); stage.appendChild(btn);
+        var fill = gauge.querySelector(".track div"), val = gauge.querySelector("b");
+        function draw() {
+          fill.style.width = Math.max(0, Math.min(100, (temp - 20) / 90 * 100)) + "%";
+          fill.style.background = temp > 75 ? "var(--red)" : temp > 50 ? "#f5b300" : "var(--green)";
+          val.textContent = Math.round(temp) + " °C";
+        }
+        btn.onclick = function () {
+          if (done) return;
+          temp = Math.max(20, temp - 5); replay(btn, "puff"); draw();
+          if (temp <= 40) { done = true; clearInterval(iv); feedback("✓ Température stabilisée.", true); setTimeout(pass, 500); }
+        };
+        var iv = setInterval(function () { if (!done) { temp = Math.min(110, temp + 0.6); draw(); } }, 200);
+        draw();
+        return function () { done = true; clearInterval(iv); };
+      }
+    }
+  ];
+
+  // Parcours : épreuve, mini-jeu, épreuve, mini-jeu… épreuve
+  var FLOW = [];
+  STEPS.forEach(function (s, i) {
+    FLOW.push({ kind: "step", i: i, def: s });
+    if (MINIS[i]) FLOW.push({ kind: "mini", i: i, def: MINIS[i] });
+  });
+
+  // ============ Déroulement ============
+  function showPage(id) {
+    ["home", "game", "win"].forEach(function (p) { $(p).hidden = (p !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  function renderStepper() {
+    var list = $("steps"); list.innerHTML = "";
+    STEPS.forEach(function (s, i) {
+      var cls = i < state.step ? "done" : (i === state.step ? "current" : "");
+      list.appendChild(h("li", cls, "<span class='dot'>" + (i < state.step ? "✓" : i + 1) + "</span>" + s.short));
+    });
+    var f = FLOW[state.pos];
+    var mini = f && f.kind === "mini";
+    $("mpLabel").textContent = mini ? "Pause maintenance" : "Épreuve " + Math.min(state.step + 1, 5) + " sur 5";
+    $("mpName").textContent = f ? f.def.short : "";
+    $("mpFill").style.width = (state.step / 5 * 100) + "%";
+  }
+
+  var cleanup = null; // arrête les minuteurs d'un mini-jeu quand on le quitte
+  function stopMini() { if (cleanup) { cleanup(); cleanup = null; } }
+
+  function loadStep(pos) {
+    stopMini();
+    state.pos = pos;
+    var f = FLOW[pos], s = f.def, mini = f.kind === "mini";
+    $("eyebrow").textContent = mini ? "Mini-jeu · Pause maintenance" : "Accès " + (f.i + 1) + " · " + s.short;
+    $("title").textContent = s.title;
+    $("lead").textContent = s.lead;
+    $("footStep").textContent = mini ? "Bonus" : (f.i + 1) + " / 5";
+    $("hint").innerHTML = s.hint || ""; $("hint").hidden = true;
+    $("hintBtn").hidden = mini;
+    $("skipBtn").hidden = !mini;
+    feedback("");
+    var stage = $("stage"); stage.innerHTML = "";
+    replay($("card"), "fade-in");
+    var c = s.render(stage, function () { passStep(pos); });
+    cleanup = typeof c === "function" ? c : null;
+    renderStepper();
+    window.scrollTo(0, 0);
+  }
+
+  function passStep(pos, skipped) {
+    if (state.passing || pos !== state.pos) return;
+    state.passing = true;
+    stopMini();
+    var f = FLOW[pos];
+    $("successText").textContent = f.kind === "mini" ? (skipped ? "Mini-jeu passé" : "Maintenance terminée") : "Accès " + (f.i + 1) + " déverrouillé";
+    $("success").classList.add("show");
+    if (f.kind === "step") { state.step = f.i + 1; renderStepper(); }
+    setTimeout(function () {
+      $("success").classList.remove("show");
+      state.passing = false;
+      if (pos + 1 < FLOW.length) loadStep(pos + 1); else win();
+    }, skipped ? 600 : 1100);
+  }
+
+  $("skipBtn").onclick = function () { passStep(state.pos, true); };
+
+  $("hintBtn").onclick = function () {
+    if ($("hint").hidden) { $("hint").hidden = false; state.hints++; $("hintBtn").hidden = true; }
+  };
+
+  // ============ Chrono ============
+  function tick() {
+    var left = TOTAL - (Date.now() - state.start) / 1000;
+    if (left > 0) { $("timerText").textContent = fmt(left); }
+    else {
+      $("timerText").textContent = "+" + fmt(-left);
+      $("timer").classList.add("over");
+      if (!state.over) { state.over = true; $("overBanner").hidden = false; }
+    }
+  }
+
+  function startGame() {
+    clearInterval(state.timer);
+    stopMini();
+    state = { step: 0, pos: 0, start: Date.now(), hints: 0, timer: null, over: false, passing: false };
+    $("timer").hidden = false; $("timer").classList.remove("over");
+    $("overBanner").hidden = true;
+    state.timer = setInterval(tick, 250); tick();
+    showPage("game");
+    loadStep(0);
+  }
+
+  // ============ Victoire ============
+  function win() {
+    clearInterval(state.timer);
+    $("finalTime").textContent = fmt((Date.now() - state.start) / 1000);
+    $("finalHints").textContent = state.hints;
+    $("code").textContent = atob(SECRET);
+    $("copyFb").textContent = "";
+    $("timer").hidden = true;
+    showPage("win");
+    confetti();
+  }
+
+  function confetti() {
+    var colors = ["#76B900", "#17532f", "#c9e88f", "#0c110e"];
+    for (var i = 0; i < 70; i++) {
+      var c = h("div", "confetti");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+      c.style.animationDelay = Math.random() * .6 + "s";
+      document.body.appendChild(c);
+      setTimeout(function (el) { el.remove(); }, 5000, c);
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    fallbackCopy(text); return Promise.resolve();
+  }
+  function fallbackCopy(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    t.remove();
+  }
+
+  $("copyBtn").onclick = function () { copyText($("code").textContent).then(function () { $("copyFb").textContent = "✓ Code copié"; }); };
+  $("replayBtn").onclick = function () {
+    $("code").textContent = "";
+    document.querySelectorAll(".confetti").forEach(function (c) { c.remove(); });
+    showPage("home");
+  };
+  $("startBtn").onclick = startGame;
+
+  // Easter egg du développeur : clic sur « by Wail 👻 »
+  $("devEgg").onclick = function () { $("devModal").hidden = false; };
+  $("devClose").onclick = function () { $("devModal").hidden = true; };
+  $("devModal").onclick = function (e) { if (e.target === this) this.hidden = true; };
+
+  // Easter egg : deux alertes avant d'ouvrir le lien
+  $("egg").onclick = function (e) {
+    if (!confirm("⚠️ ATTENTION ⚠️\nTu es sur le point d'entrer dans une zone interdite.\nContinuer ?") ||
+        !confirm("🚨 DERNIER AVERTISSEMENT 🚨\nCe que tu vas voir ne peut pas être oublié.\nTu es VRAIMENT sûr ?")) {
+      e.preventDefault();
+      alert("Sage décision. 🫡");
+    }
+  };
+</script>
+</body>
+</html>
